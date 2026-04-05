@@ -1,0 +1,132 @@
+# 第8.1节 FSceneRenderer / FDeferredShadingSceneRenderer 总览
+
+> **源码路径**：`Engine/Source/Runtime/Renderer/Private/`
+
+---
+
+### 8.1.1 类层级关系
+
+```
+FSceneRenderer (抽象基类)
+├── FDeferredShadingSceneRenderer    // PC / 主机延迟渲染器
+└── FMobileSceneRenderer             // 移动端渲染器（见第26章）
+```
+
+**关键源文件**：
+| 文件 | 职责 |
+|------|------|
+| `SceneRendering.h/cpp` | `FSceneRenderer` 基类定义，视图初始化，公共渲染逻辑 |
+| `DeferredShadingRenderer.h/cpp` | `FDeferredShadingSceneRenderer` 主 `Render()` 函数 |
+| `SceneVisibility.h/cpp` | 可见性判定与剔除系统 |
+
+### 8.1.2 FSceneRenderer 核心成员
+
+```cpp
+class FSceneRenderer
+{
+    FScene* Scene;                          // 场景对象
+    FSceneViewFamily ViewFamily;            // 视图族（渲染参数共享）
+    TArray<FViewInfo> Views;                // 视图数组（支持多视图/VR）
+    FMeshElementCollector MeshCollector;    // Mesh 收集器
+    FInstanceCullingManager InstanceCullingManager; // GPU 实例剔除
+};
+```
+
+### 8.1.3 FDeferredShadingSceneRenderer::Render() 主流程
+
+这是 UE5 延迟渲染器每帧执行的核心函数，位于 `DeferredShadingRenderer.cpp` 约第 1726 行。以下按执行顺序列出所有主要阶段：
+
+```
+FDeferredShadingSceneRenderer::Render()
+│
+├── Phase 1: 初始化与剔除
+│   ├── InitSystemTextures()                    // 全局系统纹理
+│   ├── BeginUpdateLumenSceneTasks()            // Lumen 场景异步更新
+│   ├── GatherAndSortLights()                   // 灯光收集与排序（异步任务）
+│   ├── Nanite Visibility Begin                 // Nanite 可见性查询
+│   └── EndInitViews()                          // 实例剔除、可见性最终化
+│
+├── Phase 2: 深度预 Pass 与速度
+│   ├── RenderPrePass()                         // 深度预 Pass（Early-Z）
+│   ├── RenderVelocities()                      // 运动向量（Early 模式）
+│   ├── RenderNanite()                          // Nanite 光栅化
+│   └── Resolve Partial Depth                   // 部分深度解析
+│
+├── Phase 3: Base Pass 前置
+│   ├── CreateDBufferTextures()                 // DBuffer 贴花纹理
+│   ├── RenderSkyAtmosphereLookUpTables()       // 天空大气 LUT
+│   ├── UpdateLumenScene()                      // Lumen 场景更新
+│   ├── InitVolumetricCloudsForViews()          // 体积云初始化
+│   ├── PrepareForwardLightData()               // 前向灯光数据（光照网格）
+│   └── CompositionLighting.ProcessBeforeBasePass() // DBuffer 贴花
+│
+├── Phase 4: Base Pass
+│   ├── RenderLumenSceneLighting()              // Lumen 场景光照
+│   ├── RenderBasePass()                        // ★ 主 Base Pass（GBuffer 输出）
+│   ├── AddSetupExposureIlluminancePass()       // 曝光照度设置
+│   └── AddResolveSceneDepthPass()              // 深度解析
+│
+├── Phase 5: Base Pass 后置合成
+│   ├── RenderOcclusion()                       // 遮挡查询
+│   ├── RenderHairPrePass/BasePass()            // 毛发渲染
+│   ├── CompositionLighting.ProcessAfterBasePass() // SSAO + 延迟贴花
+│   └── Clear Stencil                           // 清除模板用于延迟光照
+│
+├── Phase 6: 异步计算 + 阴影
+│   ├── GenerateMegaLightsSamples()             // MegaLights（异步计算）
+│   ├── DispatchAsyncLumenIndirectLightingWork() // Lumen 间接光（异步计算）
+│   ├── RenderVolumetricCloud()                 // 体积云（异步计算）
+│   └── RenderShadowDepthMaps()                 // ★ 阴影深度图
+│
+├── Phase 7: 延迟光照
+│   ├── RenderDiffuseIndirectAndAmbientOcclusion() // 漫反射间接光 + AO
+│   ├── RenderLights()                          // ★ 延迟光照主 Pass
+│   ├── RenderMegaLights()                      // MegaLights 光照
+│   ├── RenderDiffuseIndirectAndAmbientOcclusion() // 间接光合成
+│   ├── RenderDeferredReflectionsAndSkyLighting() // 反射 + 天空光
+│   └── AddSubsurfacePass()                     // 次表面散射
+│
+├── Phase 8: 体积效果
+│   ├── ComputeVolumetricFog()                  // 体积雾
+│   ├── RenderHeterogeneousVolumes()            // 异质体积
+│   └── ComposeVolumetricRenderTargetOverScene() // 体积云合成
+│
+├── Phase 9: 天空与大气
+│   ├── RenderLightShaftOcclusion()             // 光束遮挡
+│   ├── RenderSkyAtmosphere()                   // 天空大气
+│   ├── RenderFog()                             // 指数高度雾
+│   └── RenderLocalFogVolume()                  // 局部雾体积
+│
+├── Phase 10: 水体
+│   ├── RenderSingleLayerWater()                // 单层水体
+│   └── Update Depth with Water                 // 水体深度更新
+│
+├── Phase 11: 曝光 + 不透明 FX
+│   ├── AddCalculateExposureIlluminancePass()   // 曝光计算
+│   ├── RenderOpaqueFX()                        // 不透明粒子
+│   └── RenderPostOpaqueExtensions()            // 扩展点
+│
+├── Phase 12: 半透明
+│   ├── AddTSRMeasureFlickeringLuma()           // TSR 闪烁检测
+│   ├── RenderFrontLayerTranslucency()          // 前层半透明
+│   ├── RenderTranslucency()                    // ★ 半透明渲染
+│   ├── RenderDistortion()                      // 扰动效果
+│   ├── RenderVelocities()                      // 半透明速度
+│   └── RenderLightShaftBloom()                 // 光束 Bloom
+│
+├── Phase 13: 路径追踪 + 可视化
+│   ├── RenderPathTracing()                     // 路径追踪（若启用）
+│   └── Various Debug Visualizations            // 调试可视化
+│
+└── Phase 14: 后处理
+    ├── AddResolveSceneColorPass()              // 场景颜色解析
+    └── Post-Processing Chain                   // 完整后处理链
+        ├── Exposure / Eye Adaptation
+        ├── Bloom
+        ├── Depth of Field
+        ├── Motion Blur
+        ├── TSR / TAA                          // 时序超分/抗锯齿
+        ├── Color Grading
+        ├── Tone Mapping
+        └── UI Composition
+```
