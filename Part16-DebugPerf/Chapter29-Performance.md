@@ -13,3 +13,5 @@
 | 29.3 | [Chapter29-3-MemoryOptimization.md](Chapter29-3-MemoryOptimization.md) | 内存优化 |
 | 29.4 | [Chapter29-4-CPUProfiling.md](Chapter29-4-CPUProfiling.md) | CPU Profiling |
 | 29.5 | [Chapter29-5-GPUProfiling.md](Chapter29-5-GPUProfiling.md) | GPU Profiling |
+| 29.6 | [Chapter29-6-PC-Profiling.md](Chapter29-6-PC-Profiling.md) | PC 端 Profile 技巧与优化实践 |
+| 29.7 | [Chapter29-7-Mobile-Profiling.md](Chapter29-7-Mobile-Profiling.md) | 移动端 Profile 技巧与优化实践 |
