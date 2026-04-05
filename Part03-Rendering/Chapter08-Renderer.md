@@ -21,10 +21,12 @@
 | 8.9 | Virtual Shadow Maps（UE5） | [Chapter08-9-VirtualShadowMaps.md](Chapter08-9-VirtualShadowMaps.md) |
 | 8.10 | 后处理管线 | [Chapter08-10-PostProcess.md](Chapter08-10-PostProcess.md) |
 | 8.11 | 大气与天空 | [Chapter08-11-Atmosphere.md](Chapter08-11-Atmosphere.md) |
+| 8.12 | Lightmass 烘焙光照系统 | [Chapter08-12-Lightmass.md](Chapter08-12-Lightmass.md) |
+| 8.13 | Volumetric Lightmap 体积光照贴图 | [Chapter08-13-VolumetricLightmap.md](Chapter08-13-VolumetricLightmap.md) |
 
 ---
 
-## 8.12 关键源码文件索引
+## 附录：关键源码文件索引
 
 ### C++ 文件
 
@@ -45,7 +47,13 @@
 | `Renderer/Private/SkyAtmosphereRendering.h/cpp` | 天空大气 |
 | `Renderer/Private/VolumetricCloudRendering.h/cpp` | 体积云 |
 | `Renderer/Private/VolumetricFog.h/cpp` | 体积雾 |
+| `Renderer/Private/LightMapRendering.h/cpp` | Lightmap 渲染集成 |
+| `Renderer/Private/PrecomputedVolumetricLightmap.cpp` | 体积光照贴图运行时 |
 | `RenderCore/Public/GBufferInfo.h` | GBuffer 布局定义 |
+| `Engine/Public/LightMap.h` | FLightMap2D 光照贴图数据 |
+| `Engine/Public/PrecomputedVolumetricLightmap.h` | 体积光照贴图数据结构 |
+| `Programs/UnrealLightmass/Private/Lighting/*` | Lightmass 烘焙算法 |
+| `Plugins/Experimental/GPULightmass/*` | GPU Lightmass 插件 |
 
 ### Shader 文件
 
@@ -59,10 +67,12 @@
 | `Shaders/Private/SkyAtmosphereCommon.ush` | 天空大气 Shader |
 | `Shaders/Private/VolumetricCloudCommon.ush` | 体积云 Shader |
 | `Shaders/Private/VolumetricFogCommon.ush` | 体积雾 Shader |
+| `Shaders/Private/VolumetricLightmapShared.ush` | 体积光照贴图采样 Shader |
+| `Shaders/Private/VolumetricLightmapStreaming.usf` | 体积光照贴图流送 Shader |
 
 ---
 
-## 8.13 总结
+## 总结
 
 UE5 的 PC 延迟渲染管线是一个高度模块化、可扩展的系统：
 
@@ -84,3 +94,5 @@ UE5 的 PC 延迟渲染管线是一个高度模块化、可扩展的系统：
 4. **TSR** — 时域超分辨率取代传统抗锯齿
 5. **MegaLights** — 大规模多光源优化
 6. **异步计算** — Lumen 间接光、体积云等利用异步计算队列并行
+7. **Lightmass** — 离线烘焙全局光照（Photon Mapping + Irradiance Cache + Final Gather）
+8. **Volumetric Lightmap** — 自适应砖块稀疏体积光照，为动态物体提供预计算间接光
