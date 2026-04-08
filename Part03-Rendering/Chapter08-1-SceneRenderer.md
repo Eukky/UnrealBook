@@ -163,3 +163,39 @@ Render()
 需要注意的是，`SetupRayTracingRenderingData()` 并不会固定在单一 Phase 中同步，而是会尽可能推迟到“真正要消费 RT 数据”的最后一刻，这样 BLAS / TLAS 构建就能与 Base Pass、Lumen 异步计算、体积云等工作重叠。
 
 关于这条链路的详细展开，见 [Chapter08-14-RayTracing.md](Chapter08-14-RayTracing.md)。
+
+### 8.1.5 GPUScene 在主渲染流程中的挂点
+
+GPUScene 在当前 Renderer 里同样不是一个独立 Phase，而是横跨 **Scene Update** 和 **View Render** 的共享数据层。主流程可以压缩成下面两条链：
+
+```cpp
+FScene::UpdateAllPrimitiveSceneInfos()
+{
+    GPUScene.OnPreSceneUpdate(...);          // Updated / Deleted -> dirty
+    FPrimitiveSceneInfo::AllocateGPUSceneInstances(...);
+    GPUScene.OnPostSceneUpdate(...);         // Added -> AddedMask
+    GPUScene.Update(...);                    // 持久 Primitive / Light 数据上传
+    SceneExtensionsUpdaters.PostGPUSceneUpdate(...);
+}
+
+FDeferredShadingSceneRenderer::Render()
+{
+    FGPUSceneScopeBeginEndHelper GPUSceneScopeBeginEndHelper(...);
+
+    BeginInitViews(...);
+    FinishGatherDynamicMeshElements(...);
+
+    for (FViewInfo& View : AllViews)
+    {
+        Scene->GPUScene.UploadDynamicPrimitiveShaderDataForView(GraphBuilder, View);
+    }
+
+    ViewDataManager.InitInstanceState(...);
+    GetSceneExtensionsRenderers().UpdateSceneUniformBuffer(...);
+    InstanceCullingManager.BeginDeferredCulling(...);
+}
+```
+
+这条顺序说明 GPUScene 的职责不是“替代 Mesh Draw”，而是先把 Scene Primitive 与 Dynamic Primitive 统一同步到 GPU Buffer，再把 `PrimitiveId` / `InstanceSceneDataOffset` 交给 Mesh Draw、Instance Culling、Shadow、Ray Tracing、VSM、Lumen 等后续消费者。
+
+关于这条链路的详细展开，见 [Chapter08-15-GPUScene.md](Chapter08-15-GPUScene.md)。

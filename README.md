@@ -94,7 +94,7 @@ Engine/Source/
 
 ### 第8章 Renderer 模块 (`Runtime/Renderer`)
 - 8.1 `FSceneRenderer` / `FDeferredShadingSceneRenderer` 总览
-- 8.2 可见性与遮挡剔除：`FrustumCull`、`HZB Occlusion`、`Software Occlusion`
+- 8.2 可见性、遮挡与实例剔除：`FrustumCull`、`HLOD`、`Precomputed Visibility`、`HZB Occlusion`、`Instance Culling`
 - 8.3 Mesh Drawing Pipeline：`FMeshPassProcessor`、`FMeshDrawCommand`
 - 8.4 Base Pass 与 GBuffer 布局
 - 8.5 光照系统：直接光、`FLightSceneProxy`
@@ -113,6 +113,7 @@ Engine/Source/
 - 8.12 Lightmass 烘焙光照系统
 - 8.13 Volumetric Lightmap 体积光照贴图
 - 8.14 Ray Tracing（硬件光追）渲染流程
+- 8.15 GPUScene 数据上传与渲染绑定
 
 ### 第9章 材质系统
 - 9.1 `UMaterial` / `UMaterialInstance` / `UMaterialInterface` 层级
