@@ -2,7 +2,7 @@
 
 > **源码路径**：`Engine/Source/Runtime/Renderer/Private/`
 
-本章深入分析 UE5 延迟渲染管线（Deferred Shading Pipeline）的完整实现，涵盖场景渲染器架构、可见性系统、Mesh Drawing Pipeline、GBuffer、光照、阴影（含 Virtual Shadow Maps）、后处理等核心子系统。Lumen 和 Nanite 系统由于体量巨大，分别在独立章节中单独详解。
+本章深入分析 UE5 延迟渲染管线（Deferred Shading Pipeline）的完整实现，涵盖场景渲染器架构、可见性系统、Mesh Drawing Pipeline、GBuffer、光照、阴影（含 Virtual Shadow Maps）、后处理等核心子系统。Lumen、Nanite 和 Ray Tracing 基础设施由于体量较大或横跨多个子系统，分别在独立章节中单独详解。
 
 ---
 
@@ -23,6 +23,7 @@
 | 8.11 | 大气与天空 | [Chapter08-11-Atmosphere.md](Chapter08-11-Atmosphere.md) |
 | 8.12 | Lightmass 烘焙光照系统 | [Chapter08-12-Lightmass.md](Chapter08-12-Lightmass.md) |
 | 8.13 | Volumetric Lightmap 体积光照贴图 | [Chapter08-13-VolumetricLightmap.md](Chapter08-13-VolumetricLightmap.md) |
+| 8.14 | Ray Tracing（硬件光追）渲染流程 | [Chapter08-14-RayTracing.md](Chapter08-14-RayTracing.md) |
 
 ---
 
@@ -41,6 +42,9 @@
 | `Renderer/Private/ShadowDepthRendering.h/cpp` | 阴影深度渲染 |
 | `Renderer/Private/ShadowSetup.cpp` | 阴影设置 |
 | `Renderer/Private/VirtualShadowMaps/*.h/cpp` | VSM 系统 |
+| `Renderer/Private/RayTracing/*.h/cpp` | 硬件光追场景、RTPSO、SBT 与各效果 Pass |
+| `Renderer/Private/Lumen/*HardwareRayTracing*.cpp` | Lumen 硬件光追路径 |
+| `Renderer/Private/PathTracing.cpp` | 路径追踪渲染器 |
 | `Renderer/Public/MeshPassProcessor.h/cpp` | Mesh Drawing Pipeline |
 | `Renderer/Private/MeshDrawCommands.h/cpp` | 绘制命令管理 |
 | `Renderer/Private/PostProcess/*.h/cpp` | 后处理效果 |
@@ -63,6 +67,8 @@
 | `Shaders/Private/BasePassCommon.ush` | Base Pass 公共函数 |
 | `Shaders/Private/ShadowProjectionCommon.ush` | 阴影投影公共函数 |
 | `Shaders/Private/VirtualShadowMaps/*.usf/ush` | VSM Shader（37 个文件） |
+| `Shaders/Private/RayTracing/*.usf/ush` | 通用硬件光追 Shader |
+| `Shaders/Private/Lumen/*HardwareRayTracing*.usf/ush` | Lumen 硬件光追 Shader |
 | `Shaders/Private/PostProcessCommon.ush` | 后处理公共函数 |
 | `Shaders/Private/SkyAtmosphereCommon.ush` | 天空大气 Shader |
 | `Shaders/Private/VolumetricCloudCommon.ush` | 体积云 Shader |
@@ -96,3 +102,4 @@ UE5 的 PC 延迟渲染管线是一个高度模块化、可扩展的系统：
 6. **异步计算** — Lumen 间接光、体积云等利用异步计算队列并行
 7. **Lightmass** — 离线烘焙全局光照（Photon Mapping + Irradiance Cache + Final Gather）
 8. **Volumetric Lightmap** — 自适应砖块稀疏体积光照，为动态物体提供预计算间接光
+9. **Ray Tracing 基础设施** — 统一的 BLAS / TLAS、RTPSO 与 SBT，为阴影、SkyLight、Lumen HWRT、Path Tracing 提供底座

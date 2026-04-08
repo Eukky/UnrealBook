@@ -110,6 +110,9 @@ Engine/Source/
 - 8.9 Virtual Shadow Maps（UE5）
 - 8.10 后处理管线：Bloom、Tone Mapping、TAA/TSR、DOF、Motion Blur
 - 8.11 大气与天空：Sky Atmosphere、Volumetric Cloud、Fog
+- 8.12 Lightmass 烘焙光照系统
+- 8.13 Volumetric Lightmap 体积光照贴图
+- 8.14 Ray Tracing（硬件光追）渲染流程
 
 ### 第9章 材质系统
 - 9.1 `UMaterial` / `UMaterialInstance` / `UMaterialInterface` 层级

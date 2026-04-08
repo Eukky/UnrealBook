@@ -130,3 +130,36 @@ FDeferredShadingSceneRenderer::Render()
         ├── Tone Mapping
         └── UI Composition
 ```
+
+### 8.1.4 Ray Tracing 在主渲染流程中的挂点
+
+Ray Tracing 在当前 Renderer 中不是单独的一个阶段，而是横跨 `InitViews`、Base Pass 前后、Lighting 以及 Path Tracing 的一套共享基础设施。按主流程看，关键挂点可以压缩为：
+
+```cpp
+BeginInitViews()
+{
+    InitializeRayTracingFlags_RenderThread();
+    RayTracing::CreateGatherInstancesTaskData(...);
+    RayTracing::AddView(...);
+    RayTracing::BeginGatherInstances(...);
+}
+
+Render()
+{
+    RayTracing::FinishGatherInstances(...);
+    DispatchRayTracingWorldUpdates(...);   // BLAS / TLAS 更新
+    SetupRayTracingLightDataForViews(...); // Light Grid / Uniform
+    SetupRayTracingRenderingData(...);     // RTPSO + SBT + HitGroup 绑定
+
+    RenderRayTracingShadows(...);
+    RenderRayTracingAmbientOcclusion(...);
+    RenderRayTracingSkyLight(...);
+    RenderRayTracingTranslucency(...);
+    RenderLumenHardwareRayTracing*(...);
+    RenderPathTracing(...);
+}
+```
+
+需要注意的是，`SetupRayTracingRenderingData()` 并不会固定在单一 Phase 中同步，而是会尽可能推迟到“真正要消费 RT 数据”的最后一刻，这样 BLAS / TLAS 构建就能与 Base Pass、Lumen 异步计算、体积云等工作重叠。
+
+关于这条链路的详细展开，见 [Chapter08-14-RayTracing.md](Chapter08-14-RayTracing.md)。
