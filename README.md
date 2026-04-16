@@ -348,6 +348,85 @@ Engine/Source/
 
 ---
 
+## 第十七部分：引擎内置插件
+
+### 第30章 引擎内置插件总览 (`Engine/Plugins/`)
+- 30.1 Online 与网络服务插件
+  - OnlineSubsystem（传统）vs OnlineServices（现代 UE 5.1+）
+  - OnlineSubsystemSteam / OnlineSubsystemEOS
+  - OnlineFramework（Lobby、Party、QoS）
+- 30.2 虚拟制片插件
+  - nDisplay（多屏/LED 墙/ICVFX）
+  - Composure（实时合成）
+  - Live Link（动捕/面捕/摄像机追踪）
+  - Take Recorder / Virtual Camera / DMX / Remote Control
+  - Switchboard / Stage Monitor / Camera Calibration
+- 30.3 媒体与流送插件
+  - Media Framework / ElectraPlayer
+  - 平台媒体后端（WmfMedia / AvfMedia / AndroidMedia）
+  - ImgMedia（EXR 图像序列）
+  - Pixel Streaming（WebRTC 云渲染）
+- 30.4 数据交换与导入导出插件
+  - Interchange Framework（新一代统一导入导出）
+  - Datasmith（CAD/BIM 导入）
+  - USD Importer / glTF Exporter / Alembic Importer
+- 30.5 Gameplay 框架插件
+  - GameFeatures & ModularGameplay（模块化游戏功能）
+  - StateTree（层级状态机）
+  - SmartObjects（世界交互点）
+  - SignificanceManager（对象重要性 LOD）
+  - ReplicationGraph（空间分区网络复制）
+- 30.6 几何建模与程序化生成插件
+  - GeometryScripting / MeshModelingToolset / GeometryProcessing
+  - ProceduralMeshComponent
+  - Water（水体系统）/ Text3D / Paper2D
+- 30.7 开发者工具插件
+  - PythonScriptPlugin / EditorScriptingUtilities
+  - Multi-User Editing（Concert 协作）
+  - Asset Validation / Functional Testing
+  - OSC / AudioModulation / Dataflow / ChaosCaching
+- 30.8 Sequencer 与过场动画插件
+  - MovieScene（Sequencer 运行时）
+  - Movie Render Queue（MRQ 高品质离线渲染）
+  - SequencerScripting
+
+---
+
+## 第十八部分：独立工具程序
+
+### 第31章 独立工具程序总览 (`Engine/Source/Programs/`)
+- 31.1 着色器与光照工具
+  - ShaderCompileWorker（多进程并行 Shader 编译）
+  - UnrealLightmass（Swarm 分布式光照烘焙）
+  - TextureFormatOodle（Oodle 纹理压缩）
+- 31.2 打包与分发工具
+  - UnrealPak（.pak 创建/解压/加密）
+  - BuildPatchTool（增量补丁/CDN 上传）
+  - BootstrapPackagedGame（Windows 引导安装）
+- 31.3 构建自动化与 CI/CD
+  - AutomationTool / UAT（构建/Cook/打包/测试自动化）
+  - Horde Server & Agent（Epic 原生 CI/CD）
+  - UBA（UnrealBuildAccelerator 分布式编译加速）
+  - Turnkey（平台 SDK 自动管理）
+- 31.4 崩溃报告与诊断
+  - CrashReportClient / CrashReportClientEditor
+  - MinidumpDiagnostics / SymbolDebugger
+  - UnrealWatchdog
+- 31.5 性能分析工具
+  - UnrealInsights（Trace 分析 GUI 前端）
+  - UnrealTraceServer（后台 Trace 录制守护进程）
+- 31.6 协作与虚拟制片工具
+  - UnrealMultiUserServer / UnrealMultiUserSlateServer（Concert 服务器）
+  - UnrealRecoverySvc / SwitchboardListener
+- 31.7 编辑器辅助工具
+  - LiveCodingConsole / EpicWebHelper / UnrealCEFSubProcess
+  - UnrealFrontend / SlateViewer / SlateUGS / UnrealVersionSelector
+- 31.8 资产管线与其他工具
+  - InterchangeWorker / Datasmith Exporters
+  - UnrealFileServer / UnrealSwarm / HeadlessChaos / BlankProgram
+
+---
+
 ## 附录
 
 ### 附录A UE 模块全索引表
